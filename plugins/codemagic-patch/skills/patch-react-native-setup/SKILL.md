@@ -1,6 +1,6 @@
 ---
 name: patch-react-native-setup
-description: Add Codemagic Patch over-the-air (OTA) updates to a React Native or Expo app by understanding how the Patch SDK works and fitting it to the project's layout (single app or monorepo, Expo prebuild or maintained native projects, CocoaPods or SwiftPM, any React Native version from 0.73), then publish and verify the first update. Use when the user wants to set up Patch or self-hosted OTA updates in a React Native or Expo app, connect it to a Patch server, wire the SDK and native iOS/Android config, ship or verify a first OTA release, move from CodePush or Expo Updates to Patch, or find out why a React Native app does not receive a Patch update.
+description: Add Codemagic Patch over-the-air (OTA) updates to a React Native or Expo app by understanding how the Patch SDK works and fitting it to the project's layout (single app or monorepo, Expo prebuild or maintained native projects, CocoaPods or SwiftPM, any React Native version from 0.73), then publish and verify the first update. Use when the user wants to set up Patch or self-hosted OTA updates in a React Native or Expo app, connect it to a Patch server, wire the SDK and native iOS/Android config, register a store build in CI, ship or verify a first OTA release, move from CodePush or Expo Updates to Patch, or find out why a React Native app does not receive a Patch update.
 license: MIT
 compatibility: Needs Node.js 20.19+ or 22.12+, network access to the user's Patch server and to patch.codemagic.io, and Xcode or the Android SDK (with NDK and CMake) to build the app.
 ---
@@ -25,7 +25,7 @@ Commands, flags and snippets are maintained in the docs at https://patch.codemag
 4. **Staging first.** The first test binary carries the Staging deployment key. Production devices only get releases published to Production, and only once a binary with the Production key is installed.
 5. **One Patch app per platform.** iOS and Android have separate apps and deployment keys. Never reuse a key across platforms.
 6. **An OTA cannot add the SDK.** After integrating, the user must build and install a new release binary before any OTA test. Debug builds load JavaScript from Metro and never apply an update.
-7. **Publish with the native state that was built.** The first release for a deployment and binary version records its native fingerprint. Commit `Podfile.lock` and whatever else `pod install` changed before the build, then change only JavaScript between the build and the release.
+7. **Publish with the native state that was built.** Registering a store build records its native fingerprint. An unregistered version takes its fingerprint from the first release targeting it. Commit `Podfile.lock` and whatever else `pod install` changed before the build, then change only JavaScript between the build and the release.
 8. **Preview, then act.** Use `--dry-run` before anything that changes what devices receive, and `--format json` when you need to read a result.
 
 ## Workflow
@@ -100,6 +100,8 @@ Go through the checklist at the end of [references/integration.md](references/in
 ### 6. Build and install a release binary
 
 Commit the integration, then build a release-configuration binary from that commit, with the Staging key, and install it on a simulator, emulator or device. Ask the user to do this if you cannot run the build or reach the device, and name the commit to build from. For a plain-HTTP test server, see section 8 of [references/integration.md](references/integration.md). Note the installed binary version (iOS `CFBundleShortVersionString`, Android `versionName`).
+
+For a store build or a CI pipeline that publishes immediately after building, see [Register the store build](references/store-builds.md) for artifact registration, job ordering and the first OTA patch.
 
 ### 7. Publish the first release to Staging
 

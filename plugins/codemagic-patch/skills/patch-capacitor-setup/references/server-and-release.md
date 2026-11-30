@@ -54,8 +54,12 @@ Repeat with the Android app and the installed Android version.
   - `1`: server or runtime error, a declined prompt, or a failed doctor check;
   - `4`: account disabled.
 
+For store submissions, [register the packaged web bundle](store-builds.md). The guide covers the SDK build record, CI ordering, the first OTA patch and removal.
+
 ## Afterwards
 
 - `cmpatch-capacitor release metrics --app <app> --deployment Staging --label <label>` shows adoption per release.
+- With `--format json`, `release.metrics.failure_subtype_unspecified_counts` gives the number of failures without a subtype for each reason with a positive count. A missing field means the server predates these counts.
+- On Codemagic-hosted Patch, if the installed CLI lists `deployment monthly-active-devices` in its help, run `cmpatch-capacitor deployment monthly-active-devices --deployment-id <id> --format json` for monthly estimates of devices running an OTA release. `data_through` is the last UTC day counted.
 - `cmpatch-capacitor doctor` and `--verify-delivery`: see [troubleshooting.md](troubleshooting.md).
 - Promotion, rollout, rollback: [Releasing updates](https://patch.codemagic.io/docs/using-patch/releasing-updates.md), [Production control](https://patch.codemagic.io/docs/using-patch/production-control.md). Each production change needs the user’s go-ahead. Before rolling back, run `cmpatch-capacitor release rollback --deployment-id <id> --dry-run --format json`. The default target is the previous published release for the same explicit binary version. Show the target label and binary version to the user. With approval, execute with `--expected-target-release-id <target.id> --yes` and the same deployment and label selection.
