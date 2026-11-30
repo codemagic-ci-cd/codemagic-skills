@@ -67,5 +67,8 @@ Repeat for Android.
 ## Afterwards
 
 - `cmpatch release metrics --app <app> --deployment Staging --label <label>` shows downloads and installs per release.
+- With `--format json`, `release.metrics.failure_subtype_unspecified_counts` gives the number of failures without a subtype for each reason. A missing field means the server predates these counts.
+- On Codemagic-hosted Patch, `cmpatch deployment monthly-active-devices --deployment-id <id> --format json` gives monthly estimates for devices running an OTA release. `data_through` is the last UTC day counted.
+- To remove a registered binary version, preview the effect with `cmpatch binary remove --deployment-id <id> --target-binary-version <version> --dry-run --format json`. After the user approves, use the same deployment and version with `--yes --preview-token <preview_token>`. If the server returns `preview_changed`, rerun the preview and review the new impact before removing it.
 - `cmpatch doctor` and `cmpatch doctor --verify-delivery` check setup and delivery: [troubleshooting.md](troubleshooting.md).
 - Staging to Production, rollouts and rollbacks: [Releasing updates](https://patch.codemagic.io/docs/using-patch/releasing-updates.md), [Production control](https://patch.codemagic.io/docs/using-patch/production-control.md). Each needs the user's go-ahead.
