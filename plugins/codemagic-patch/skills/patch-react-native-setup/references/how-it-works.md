@@ -51,11 +51,11 @@ A newly installed update is *pending* until JavaScript running that update calls
 
 `sync()` runs, in order: a concurrency guard (an overlapping call returns `"sync-in-progress"`), `notifyAppReady()`, the update check, then download and install. It never throws. It resolves to `"up-to-date"`, `"update-installed"`, `"embedded-revert-applied"`, `"sync-in-progress"` or `"error"`.
 
-- **Manifest URLs**, built from the download base URL:
-  - `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/{runningPackageHash}/manifest.json` while an update is running;
-  - otherwise, or after a 404 on that URL, `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/manifest.json`.
-  - A 404 means "no update". A wrong key or binary version therefore looks exactly like "up to date", with no error. Any other failure (a 403 from storage, a network error) makes `sync()` resolve `"error"`, which release builds do not log either.
-- **Downloads** are a binary diff against the running update when one applies, else the full `bundle.tar.zst`. A failed diff retries the full bundle once. The package hash is verified before install, and the signature too when a public key is configured.
+- **Manifest URLs.** The SDK first looks for a manifest for the bundle the device is running.
+  - For an installed OTA, it requests `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/{runningPackageHash}/manifest.json`. A 404 falls back to the version manifest.
+  - On the store bundle, React Native SDK 0.9.0+ can use the embedded hash in that path. A 404 or 403 at the embedded hash falls back to the version manifest. A store build without a usable embedded hash goes straight to the version manifest.
+  - The version manifest is `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/manifest.json`. A 404 there means “up to date,” so check the key, version and base URL if an expected update is missing. A 403 there or at a running OTA hash is an error.
+- **Downloads.** The SDK can apply a patch from the running OTA package or the matching [registered store bundle](store-builds.md). If no patch applies or the patch fails, it downloads the full `bundle.tar.zst`. Before installation it verifies the package hash and, when configured, the signature.
 - **Install modes**: `ON_NEXT_RESTART` is the default for regular updates; mandatory updates use `IMMEDIATE`. `ON_NEXT_RESUME` and `ON_NEXT_SUSPEND` also exist, with `minimumBackgroundDuration` in milliseconds. `Patch.wrap(App, { checkFrequency: ON_APP_RESUME })` also checks when the app returns to the foreground. `checkFrequency` belongs to the wrapper; an app that calls `sync()` itself checks only when it calls it.
 - **Restart.** iOS reloads React Native with the new bundle URL. Android needs the `Application` to implement `ReactApplication`; without it, `IMMEDIATE` installs and `restartApp()` fail. On hosts where the bundle loader cannot be swapped, the update applies on the next cold start.
 

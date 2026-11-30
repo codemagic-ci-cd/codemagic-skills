@@ -39,7 +39,7 @@ cmpatch init --server-url <api-url> --ios-app <Name>-iOS --android-app <Name>-An
 
 ## Publish a release
 
-Release only once a binary with the SDK has been built and installed, and publish from the **same commit and native state** that binary was built from. The first release for a deployment and binary version records the native fingerprint. It hashes files as they are on disk, committed or not: `ios/` and `android/` (including `ios/Podfile.lock`), autolinked native dependencies, the React Native version, the `scripts` block of `package.json`, `patches/`, `.gitignore`, and for Expo the resolved app config. So for Expo, run the release with the same environment variables the build used. A later release whose fingerprint disagrees is blocked. So commit `Podfile.lock` after `pod install`, before the first release. Read [Fingerprinting](https://patch.codemagic.io/docs/using-patch/fingerprinting.md).
+Release only once a binary with the SDK has been built and installed, and publish from the **same commit and native state** that binary was built from. An unregistered version takes its fingerprint from the first release that targets it. The CLI hashes files as they are on disk, committed or not: `ios/` and `android/` (including `ios/Podfile.lock`), autolinked native dependencies, the React Native version, the `scripts` block of `package.json`, `patches/`, `.gitignore`, and for Expo the resolved app config. So for Expo, run the release with the same environment variables the build used. A later release whose fingerprint disagrees is blocked. So commit `Podfile.lock` after `pod install`, before the first release. Read [Fingerprinting](https://patch.codemagic.io/docs/using-patch/fingerprinting.md).
 
 From the app root:
 
@@ -62,13 +62,12 @@ Repeat for Android.
   - Tell the user. `--hermes false` publishes plain JavaScript, which a Hermes binary runs from source, with slower startup. Use it only with their agreement, for testing. Otherwise the bundle needs `hermesc` reachable from the app root.
 - Devices receive a release only after the server has processed it: wait for `inspect --wait` to report `published`.
 - On a fingerprint disagreement, stop and find out why. Pass `--allow-fingerprint-mismatch` only after the user confirms the release targets the binary they mean.
-- For each store build, the docs recommend registering its fingerprint with a disabled release (`--disabled`) from that build's commit. Mention it when the user moves to Production.
+- For store submissions, [register the built artifact](store-builds.md) to record its native fingerprint and embedded JS bundle. The guide covers CI ordering, fingerprint disagreements and removal.
 
 ## Afterwards
 
 - `cmpatch release metrics --app <app> --deployment Staging --label <label>` shows downloads and installs per release.
-- With `--format json`, `release.metrics.failure_subtype_unspecified_counts` gives the number of failures without a subtype for each reason. A missing field means the server predates these counts.
-- On Codemagic-hosted Patch, `cmpatch deployment monthly-active-devices --deployment-id <id> --format json` gives monthly estimates for devices running an OTA release. `data_through` is the last UTC day counted.
-- To remove a registered binary version, preview the effect with `cmpatch binary remove --deployment-id <id> --target-binary-version <version> --dry-run --format json`. After the user approves, use the same deployment and version with `--yes --preview-token <preview_token>`. If the server returns `preview_changed`, rerun the preview and review the new impact before removing it.
+- With `--format json`, `release.metrics.failure_subtype_unspecified_counts` gives the number of failures without a subtype for each reason with a positive count. A missing field means the server predates these counts.
+- On Codemagic-hosted Patch, if the installed CLI lists `deployment monthly-active-devices` in its help, run `cmpatch deployment monthly-active-devices --deployment-id <id> --format json` for monthly estimates of devices running an OTA release. `data_through` is the last UTC day counted.
 - `cmpatch doctor` and `cmpatch doctor --verify-delivery` check setup and delivery: [troubleshooting.md](troubleshooting.md).
 - Staging to Production, rollouts and rollbacks: [Releasing updates](https://patch.codemagic.io/docs/using-patch/releasing-updates.md), [Production control](https://patch.codemagic.io/docs/using-patch/production-control.md). Each needs the user's go-ahead.

@@ -82,11 +82,11 @@ A new update is *pending* until JavaScript running that update confirms readines
 
 It never throws. It resolves to `"up-to-date"`, `"update-installed"`, `"embedded-revert-applied"`, `"sync-in-progress"` or `"error"`. The error detail is only available through the step APIs, which throw `CodemagicPatchError` with a `code`.
 
-- **Manifest URLs**, from the download base URL:
-  - `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/{runningPackageHash}/manifest.json` while an update runs;
-  - `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/manifest.json` otherwise, or after a 404 on that URL.
-  - A 404 means "no update". A wrong key, binary version or base URL therefore looks like "up to date".
-- **Downloads.** A binary diff against the running update when one applies, else the full `bundle.tar.zst`; a failed diff retries the full bundle once. The package hash is verified, and the signature too when a public key is configured.
+- **Manifest URLs.** The SDK first looks for a manifest for the bundle the device is running.
+  - For an installed OTA, it requests `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/{runningPackageHash}/manifest.json`. A 404 falls back to the version manifest.
+  - On the store bundle, Capacitor SDK 0.2.0+ can use the embedded hash in that path. A 404 or 403 at the embedded hash falls back to the version manifest. A store build without a usable embedded hash goes straight to the version manifest.
+  - The version manifest is `{downloadBaseUrl}/{deploymentKey}/{binaryVersion}/manifest.json`. A 404 there means “up to date,” so check the key, version and base URL if an expected update is missing. A 403 there or at a running OTA hash is an error.
+- **Downloads.** The SDK can apply a patch from the running OTA package or the matching [registered store bundle](store-builds.md). If no patch applies or the patch fails, it downloads the full `bundle.tar.zst`. Before installation it verifies the package hash and, when configured, the signature.
 - **Install modes.** `ON_NEXT_RESTART` is the default; mandatory updates use `IMMEDIATE`. `ON_NEXT_RESUME` and `ON_NEXT_SUSPEND` also exist; `minimumBackgroundDuration` applies to both.
 - **Activation.** Activating reloads the WebView. iOS keeps the current URL. Android goes back to the start URL.
 

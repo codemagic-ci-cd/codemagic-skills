@@ -1,6 +1,6 @@
 ---
 name: patch-capacitor-setup
-description: Add Codemagic Patch over-the-air (OTA) updates to a Capacitor or Ionic app (Angular, React, Vue, Nx or other monorepos, custom native shells) by understanding how the Patch plugin takes over the WebView and fitting it to the project's layout, then publish and verify the first update. Use when the user wants to set up Patch or self-hosted live updates in a Capacitor or Ionic app, configure the plugin per platform, publish or verify a web-asset release with cmpatch-capacitor, move from Appflow Live Updates or another live-update plugin to Patch, or find out why a Capacitor app does not receive a Patch update.
+description: Add Codemagic Patch over-the-air (OTA) updates to a Capacitor or Ionic app (Angular, React, Vue, Nx or other monorepos, custom native shells) by understanding how the Patch plugin takes over the WebView and fitting it to the project's layout, then publish and verify the first update. Use when the user wants to set up Patch or self-hosted live updates in a Capacitor or Ionic app, configure the plugin per platform, register a store build in CI, publish or verify a web-asset release with cmpatch-capacitor, move from Appflow Live Updates or another live-update plugin to Patch, or find out why a Capacitor app does not receive a Patch update.
 license: MIT
 compatibility: Needs Node.js 20.19+ or 22.12+, Capacitor 7 or 8, network access to the user's Patch server and to patch.codemagic.io, Xcode for iOS (iOS 15+), and the Android SDK with JDK 21, NDK and CMake for Android.
 ---
@@ -105,6 +105,8 @@ Go through the checklist at the end of [references/integration.md](references/in
 ### 6. Build and install a release binary
 
 Build the web app, `npx cap sync`, then build a release native binary without live reload, and install it on a simulator, emulator or device. Ask the user to do this if you cannot run the build or reach the device. For a plain-HTTP test server, see section 10 of [references/integration.md](references/integration.md). Note the installed versions per platform.
+
+For a store build or a CI pipeline that publishes immediately after building, see [Register the store build](references/store-builds.md) for artifact registration, job ordering and the first OTA patch.
 
 ### 7. Publish the first release to Staging
 
