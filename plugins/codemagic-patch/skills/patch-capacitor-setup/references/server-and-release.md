@@ -44,6 +44,10 @@ cmpatch-capacitor release inspect --app <Name>-iOS --deployment Staging --label 
 
 Repeat with the Android app and the installed Android version.
 
+If the installed CLI lists `release check` in its help, run `cmpatch-capacitor release check --app <Name>-iOS --deployment Staging --target-binary-version <installed iOS version> --format json` before archiving. It needs no bundle and checks eligibility, signing requirements and deployment gates; duplicates remain unchecked. Exit `0` means `eligible: true`, so also inspect `can_deploy` before publishing. Capacitor does not support `--native-only`. An older server without the endpoint returns an upgrade hint.
+
+On CLI versions with release preview, release `--dry-run` adds `serverCheck` to JSON and checks the archived package for duplicates. Credentials make it contact the server, and network/server errors fail the command. Deployment blockers return exit `1`. `--deployment-id --dry-run` without credentials stays offline (`no_credentials`); an older server reports `unsupported_server` and checks the available deployment gates. A skipped server check is not evidence that the release can be deployed. Preview results do not reserve deployment state: the upload checks it again.
+
 - **Code signing:** when the app enforces it (`publicKey` in the config, or the app's `--require-code-signing` setting), add `--private-key-path <pem>`. Devices reject unsigned releases then.
 - **`--bundle-path`** is the `webDir` directory (or a ZIP of its contents) with `index.html` at its top level. The CLI checks this, and refuses a top-level `node_modules`, symlinks and over-long paths.
 - **`--target-binary-version`** is required and must equal the installed app's `CFBundleShortVersionString` / `versionName` exactly. Ranges are rejected, and a release cannot be retargeted later. See [Binary version compatibility](https://patch.codemagic.io/docs/using-patch/binary-version-capacitor.md).
@@ -51,7 +55,7 @@ Repeat with the Android app and the installed Android version.
 - **Exit codes:**
   - `2`: usage error (including a bundle the CLI refuses), missing `--yes`, or not signed in;
   - `3`: an invalid `--target-binary-version`, processing failed or timed out, or the stored sign-in expired;
-  - `1`: server or runtime error, a declined prompt, or a failed doctor check;
+  - `1`: server or runtime error, a declined prompt, a failed doctor check, or a blocked release check/dry run;
   - `4`: account disabled.
 
 For store submissions, [register the packaged web bundle](store-builds.md). The guide covers the SDK build record, CI ordering, the first OTA patch and removal.
