@@ -52,6 +52,10 @@ cmpatch release inspect --app <Name>-iOS --deployment Staging --label <label> --
 
 Repeat for Android.
 
+If the installed CLI lists `release check` in its help, run `cmpatch release check --platform ios --deployment Staging --format json` before bundling. It checks eligibility without a bundle; duplicates remain unchecked. Exit `0` means `eligible: true`, so also inspect `can_deploy` before publishing. `--native-only` checks native compatibility instead: exit `0` requires a native match and no platform mismatch, while `no` or `unsure` returns `1`; other deployment gates are ignored in that mode. Without an explicit target, it compares the newest registered store builds. An older server without this endpoint returns an upgrade hint.
+
+On CLI versions with release preview, release `--dry-run` adds `serverCheck` to JSON. Credentials make it contact the server, and network/server errors fail the command. Deployment blockers return exit `1`; `release-react` can stop before bundling. `--deployment-id --dry-run` without credentials stays offline (`no_credentials`); an older server reports `unsupported_server` and checks the available deployment gates. A skipped server check is not evidence that the release can be deployed. Preview results do not reserve deployment state: the upload checks it again.
+
 - `release-react` runs the project's bundler (Metro or Expo), resolves the target binary version, builds the bundle, and uploads it. Pass:
   - `--target-binary-version` when the version comes from flavors, build-type overrides, CI or computed Gradle code;
   - `--xcode-target-name` / `--build-configuration-name` when there are several app targets or configurations with different versions;
