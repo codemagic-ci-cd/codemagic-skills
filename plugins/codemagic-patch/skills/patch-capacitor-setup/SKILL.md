@@ -63,20 +63,20 @@ Show the user the workspace map and the plan before you change files. Ask which 
 
 ### 2. Choose the Patch server
 
-The app's config holds two server values: the API URL and the download base URL. Ask the user which server the app should use.
+The app's config holds two server values: the API URL and the download base URL. Unless the user has already chosen, ask: "Codemagic can host Patch for you (sign up at https://patch.codemagic.io, no server to run), or you can run the server yourself. Hosted is the usual way to start. Which do you want?" Wait for the answer. If they choose hosted, use the first row. If they choose self-host, ask which of the other rows fits, and do not install until they pick one.
 
 | Situation | Command (the user confirms first) | Read |
 | --- | --- | --- |
-| Codemagic hosts Patch for them | none; ask for the API URL and the download base URL from the dashboard | [Web dashboard](https://patch.codemagic.io/docs/using-patch/dashboard.md) |
+| Codemagic hosts Patch for them | `cmpatch-capacitor login --server-url https://ota.codemagicpatch.dev` | [Web dashboard](https://patch.codemagic.io/docs/using-patch/dashboard.md) |
 | They already run self-host Patch | none; ask for the API URL | [Install](https://patch.codemagic.io/docs/install.md) |
 | want to see how it works in demo | `cmpatch selfhost local-eval` (needs Docker) | [Local quickstart](https://patch.codemagic.io/docs/local-quickstart.md) |
 | Try it without a domain | `cmpatch selfhost install --ngrok` | [Local quickstart](https://patch.codemagic.io/docs/local-quickstart.md) |
 | Production on their own server and domain | `cmpatch selfhost install` | [Install](https://patch.codemagic.io/docs/install.md) |
 | Production without a server or domain | `cmpatch selfhost install --fly` | [Install](https://patch.codemagic.io/docs/install.md) |
 
-Servers are installed with the React Native CLI, `cmpatch` (`npm install -g @codemagic/patch-cli`). The server commands are wizards that create infrastructure and OAuth apps in the user's accounts; let the user answer them.
+Servers are installed with the React Native CLI, `cmpatch` (`npm install -g @codemagic/patch-cli`). The self-host commands are wizards that create infrastructure and OAuth apps in the user's accounts; let the user answer them.
 
-When Codemagic hosts Patch ([Hosted by Codemagic](https://patch.codemagic.io/docs/introduction/pricing.md#hosted-by-codemagic)), there is no server to install or upgrade: skip `cmpatch` and its `selfhost` commands. Ask the user to sign in to their Patch dashboard, open any deployment's detail page, expand the SDK configuration panel, and give you the API URL (`apiUrl`) and the download base URL (`downloadBaseUrl`). The two values are the same for every deployment on the server. If they have no app yet, they can create one in the dashboard first, with the framework set to **Capacitor**.
+When Codemagic hosts Patch, the user signs up at https://patch.codemagic.io. There is no server to install or upgrade: skip `cmpatch selfhost`. The hosted server URL is `https://ota.codemagicpatch.dev`. Sign in with `cmpatch-capacitor login --server-url https://ota.codemagicpatch.dev` (the user finishes the browser sign-in). `cmpatch init` creates React Native apps, which `cmpatch-capacitor` does not list. Read the download base URL from the deployment's SDK configuration panel in the dashboard. Do not derive it from the server URL.
 
 ### 3. Create the Patch apps and collect keys and URLs
 
