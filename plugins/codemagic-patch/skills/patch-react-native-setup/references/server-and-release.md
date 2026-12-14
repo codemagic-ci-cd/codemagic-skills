@@ -4,6 +4,8 @@ The CLI does the server-side work: apps, deployment keys, server values, release
 
 ## Sign in
 
+On Codemagic-hosted Patch, the user signs up at https://patch.codemagic.io and `<api-url>` is `https://ota.codemagicpatch.dev`. On a server they run, `<api-url>` is the API URL they named.
+
 - `cmpatch login --server-url <api-url>` opens the browser. The user finishes the sign-in; then continue.
 - Unattended, or with a token the user provides: `export CODEMAGIC_PATCH_TOKEN=…`, and pass `--server-url` (or `cmpatch config set server-url <url>`).
 - `cmpatch whoami` confirms it.
@@ -21,7 +23,7 @@ cmpatch deployment list --app <Name>-Android --format json
 
 Ask the user for the app names; `<Name>-iOS` / `<Name>-Android` is the docs' convention. Reuse existing apps when the user already has them (`cmpatch app list --format json`).
 
-**API URL:** the server the user named. **Download base URL:** the server's exact `PUBLIC_BASE_URL`. Do not derive it from the API URL. Take it from the installer's output, from `cmpatch context --remote` once the project is linked (below), or from the deployment's SDK configuration panel in the dashboard.
+**API URL:** the server the user named. On Codemagic-hosted Patch, that is `https://ota.codemagicpatch.dev`. **Download base URL:** the server's exact `PUBLIC_BASE_URL`. Do not derive it from the API URL. Take it from the installer's output, from `cmpatch context --remote` once the project is linked (below), or from the deployment's SDK configuration panel in the dashboard.
 
 ## Link the project
 

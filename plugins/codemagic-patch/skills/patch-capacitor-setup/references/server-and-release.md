@@ -13,6 +13,8 @@ Output is JSON when stdout is piped, or with `--format json`. Commands that chan
 
 ## Sign in
 
+On Codemagic-hosted Patch, the user signs up at https://patch.codemagic.io and `<api-url>` is `https://ota.codemagicpatch.dev`. On a server they run, `<api-url>` is the API URL they named.
+
 - `cmpatch-capacitor login --server-url <api-url>` opens the browser. The user finishes the sign-in. `--no-browser` prints the URL instead.
 - Unattended, or with a token the user provides: `CODEMAGIC_PATCH_TOKEN`.
 - `cmpatch-capacitor whoami` confirms it.
