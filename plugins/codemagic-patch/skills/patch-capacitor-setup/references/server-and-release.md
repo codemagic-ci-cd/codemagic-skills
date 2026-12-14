@@ -13,7 +13,7 @@ Output is JSON when stdout is piped, or with `--format json`. Commands that chan
 
 ## Sign in
 
-On Codemagic-hosted Patch, the user signs up at https://patch.codemagic.io and `<api-url>` is `https://ota.codemagicpatch.dev`. On a server they run, `<api-url>` is the API URL they named.
+Use the API URL from step 2 as `<api-url>` and reuse the user's CLI session for that server if they already signed in.
 
 - `cmpatch-capacitor login --server-url <api-url>` opens the browser. The user finishes the sign-in. `--no-browser` prints the URL instead.
 - Unattended, or with a token the user provides: `CODEMAGIC_PATCH_TOKEN`.
@@ -30,7 +30,7 @@ cmpatch-capacitor deployment list --app <Name>-Android --format json
 
 - Each new app gets `Staging` and `Production` deployments.
 - Apps created as React Native apps (for example with `cmpatch init`) do not show up here.
-- **Download base URL:** the server's exact `PUBLIC_BASE_URL`; do not derive it from the API URL. Take it from the installer's output or the deployment's SDK configuration panel in the dashboard. `cmpatch-capacitor` has no command that prints it. `cmpatch context --remote` (the React Native CLI) does, but it needs its own `cmpatch login`, or `CODEMAGIC_PATCH_TOKEN` and a server URL.
+- **Download base URL:** the server's exact `PUBLIC_BASE_URL`. Do not derive it from the API URL. Reuse `urls.download_base` from `patch-init-team` if available. Otherwise take it from the installer's output or the deployment's SDK configuration panel in the dashboard. `cmpatch-capacitor` has no command that prints it. `cmpatch context --remote` (the React Native CLI) does, but it needs its own `cmpatch login`, or `CODEMAGIC_PATCH_TOKEN` and a server URL.
 
 ## Publish a release
 

@@ -1,6 +1,6 @@
 ---
 name: patch-init-team
-description: Create a new team on Codemagic-hosted Patch (the managed service) from the terminal, without visiting the website, and make the user its owner. Sends the one public sign-up request, then guides the user through the sign-in that activates their ownership. Use when the user wants to sign up for hosted Patch, start a Patch trial on Codemagic's servers, create a Patch team or workspace, or has no Patch server and does not want to run one. Not for self-hosted servers, and not for adding people to a team that already exists.
+description: Create a team on Codemagic-hosted Patch from the terminal and guide the user through sign-in to activate ownership. Use only when the user explicitly wants to create a new hosted Patch team or workspace, including for a trial. For app setup with an existing team or an undecided user, use patch-react-native-setup or patch-capacitor-setup.
 license: MIT
 compatibility: Needs network access to onboarding.codemagicpatch.dev and the hosted Patch API, curl or another HTTP client, and the cmpatch (or cmpatch-capacitor) CLI to sign in. Node.js 20.19+ or 22.12+ for the CLI.
 ---
@@ -36,14 +36,15 @@ Copy this checklist and keep it updated:
 
 ### 1. Check that a new hosted team is what the user needs
 
+Unless the user has already answered, ask "Do you or your organization already have a hosted Patch team, or would you like to create one?" Wait for their answer. Continue to step 2 only if they explicitly choose to create a team.
+
 | Situation | What to do instead |
 | --- | --- |
 | They run their own Patch server | No sign-up. The installer made them the first admin. Use `patch-react-native-setup` or `patch-capacitor-setup`. |
-| Their company already has a hosted team | Do not create a second one. A team owner or admin invites them with `cmpatch member invite`. |
+| They or their organization already have a hosted team | Skip sign-up. Follow the existing team instructions in step 2 of the app's setup skill to get the URLs from the dashboard. If they need access, an owner or admin can invite them with `cmpatch member invite`. |
+| They are unsure whether a team exists | Pause sign-up. Have them check the dashboard or run `cmpatch team list --server-url https://ota.codemagicpatch.dev` after signing in (`cmpatch-capacitor` for Capacitor). If needed, ask them to check with their organization. |
 | They want to add teammates to their team | `cmpatch member invite`, run by an owner or admin (step 5). |
 | They are not sure they want Codemagic to host Patch | Explain the choice with [Pricing](https://patch.codemagic.io/docs/introduction/pricing.md) and let them decide. Hosted rates, including the free tier, are on the [Codemagic pricing page](https://codemagic.io/pricing/). Do not quote limits from memory. |
-
-If the user may already have a team (`cmpatch team list --server-url <api-url>` after signing in, or they remember signing up), check before creating one.
 
 ### 2. Agree on the team name and owner email
 
@@ -144,4 +145,4 @@ Report to the user:
 - the API URL (`urls.api`) and the download base URL (`urls.download_base`);
 - the next step.
 
-Next, to add Patch to an app, continue with `patch-react-native-setup` or `patch-capacitor-setup`. In their step 2, the server is "Codemagic hosts Patch". You already have the API URL and the download base URL from this response, so the user does not need to copy them from the dashboard.
+To add Patch to an app, use `patch-react-native-setup` or `patch-capacitor-setup`. You have already completed step 2. Reuse the session, `urls.api` and `urls.download_base` in step 3.
