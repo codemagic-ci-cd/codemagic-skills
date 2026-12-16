@@ -8,6 +8,7 @@ The agent first maps how your project is laid out: a single app or a monorepo, g
 | --- | --- |
 | [`patch-react-native-setup`](skills/patch-react-native-setup/SKILL.md) | React Native 0.73+ and Expo SDK 52+: bare, Expo prebuild, maintained native projects, SwiftPM mode, monorepos |
 | [`patch-capacitor-setup`](skills/patch-capacitor-setup/SKILL.md) | Capacitor 7 and 8, Ionic (Angular, React, Vue), Nx and other monorepos, custom native shells |
+| [`patch-init-team`](skills/patch-init-team/SKILL.md) | Signing up for Codemagic-hosted Patch from the terminal: creates a team and makes you its owner, without visiting the website |
 
 Signing in, installing a server, and anything that reaches users beyond Staging stay with you. Guide: [Set up with a coding agent](https://patch.codemagic.io/docs/agent-skill).
 
@@ -38,5 +39,5 @@ In Cursor, add `codemagic-ci-cd/codemagic-skills` in **Customize** as a marketpl
 With the [`skills` CLI](https://github.com/vercel-labs/skills), for any agent:
 
 ```bash
-npx skills add codemagic-ci-cd/codemagic-skills --skill patch-react-native-setup   # or patch-capacitor-setup
+npx skills add codemagic-ci-cd/codemagic-skills --skill patch-react-native-setup   # or patch-capacitor-setup, patch-init-team
 ```

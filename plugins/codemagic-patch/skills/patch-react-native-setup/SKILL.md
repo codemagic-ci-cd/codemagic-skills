@@ -59,26 +59,36 @@ Show the user the workspace map and the plan before you change files. Ask which 
 
 ### 2. Choose the Patch server
 
-The binary holds two server values: the API URL and the download base URL. Unless the user has already chosen, ask: "Codemagic can host Patch for you (sign up at https://patch.codemagic.io, no server to run), or you can run the server yourself. Hosted is the usual way to start. Which do you want?" Wait for the answer. If they choose hosted, use the first row. If they choose self-host, ask which of the other rows fits, and do not install until they pick one.
+The binary needs both the API URL and the download base URL. Unless the user has already chosen, ask "Codemagic can host Patch for you, or you can run the server yourself. Hosted is the usual way to start. Which do you want?" Wait for the answer.
+
+#### Codemagic-hosted Patch
+
+Unless the user has already answered, ask "Do you or your organization already have a hosted Patch team, or would you like to create one?" Wait for their answer. If they are unsure, pause here while they check the [dashboard](https://patch.codemagic.io/docs/using-patch/dashboard.md) or ask their team admin.
+
+- **Existing team.** Skip sign-up. With the user's confirmation, run `cmpatch login --server-url https://ota.codemagicpatch.dev` and have the user finish in the browser. Get the API URL and download base URL from the deployment's SDK configuration panel in the dashboard. Use the API URL as `--server-url` on `cmpatch init` in step 3. If there is no deployment yet, get the download base URL from `cmpatch context --remote` after `init`.
+- **Create one.** Offer sign-up only when the user explicitly chooses to create a team. Let them choose between [the website](https://patch.codemagic.io) and the terminal. For the website, follow the existing team instructions once they finish. For the terminal, use the `patch-init-team` skill and continue to step 3 with its session, `urls.api` and `urls.download_base`.
+
+Skip `cmpatch selfhost` for hosted Patch. Do not derive the download base URL from the API URL.
+
+#### Self-hosted Patch
+
+Ask which option fits and wait for the user to choose before installing a server.
 
 | Situation | Command (the user confirms first) | Read |
 | --- | --- | --- |
-| Codemagic hosts Patch for them | `cmpatch login --server-url https://ota.codemagicpatch.dev` | [Web dashboard](https://patch.codemagic.io/docs/using-patch/dashboard.md) |
 | They already run self-host Patch | none; ask for the API URL | [Install](https://patch.codemagic.io/docs/install.md) |
 | want to see how it works in demo | `cmpatch selfhost local-eval` (needs Docker) | [Local quickstart](https://patch.codemagic.io/docs/local-quickstart.md) |
 | Try it without a domain | `cmpatch selfhost install --ngrok` | [Local quickstart](https://patch.codemagic.io/docs/local-quickstart.md) |
 | Production on their own server and domain | `cmpatch selfhost install` | [Install](https://patch.codemagic.io/docs/install.md) |
 | Production without a server or domain | `cmpatch selfhost install --fly` | [Install](https://patch.codemagic.io/docs/install.md) |
 
-Install the CLI first: `npm install -g @codemagic/patch-cli`. The self-host commands are wizards that create infrastructure and OAuth apps in the user's accounts; let the user answer them.
-
-When Codemagic hosts Patch, the user signs up at https://patch.codemagic.io. There is no server to install or upgrade: skip the `cmpatch selfhost` commands. The hosted server URL is `https://ota.codemagicpatch.dev`. Use it as `--server-url` on `cmpatch login` and `cmpatch init` (step 3). After `init`, read the download base URL from `cmpatch context --remote`. Do not derive it from the server URL.
+Install the CLI with `npm install -g @codemagic/patch-cli` if needed. The self-host commands are wizards that create infrastructure and OAuth apps in the user's accounts; let the user answer them.
 
 ### 3. Create the Patch apps and collect keys and URLs
 
 Follow [references/server-and-release.md](references/server-and-release.md):
 
-- sign in;
+- sign in if needed;
 - create one app per platform, or reuse the user's;
 - read the Staging deployment keys and the download base URL;
 - link the project with `cmpatch init --skip-wire`.

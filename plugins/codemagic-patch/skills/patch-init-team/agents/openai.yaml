@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codemagic Patch: create a hosted team"
+  short_description: "Sign up for Codemagic-hosted Patch and become the team owner"
+  default_prompt: "Use $patch-init-team to create a team on Codemagic-hosted Patch and make me its owner."
