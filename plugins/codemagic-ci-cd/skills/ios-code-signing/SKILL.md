@@ -113,7 +113,8 @@ For TestFlight **internal testing only** (bypasses external review, no beta subm
 ```yaml
 scripts:
   - name: Set up code signing settings on Xcode project
-    script: xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly": true}'
+    script: |
+      xcode-project use-profiles --custom-export-options='{"testFlightInternalTestingOnly": true}'
 ```
 
 ### App extensions need separate profiles
@@ -405,9 +406,8 @@ Instead of adding capabilities manually in the Apple Developer portal, the `app-
 
 ```bash
 app-store-connect bundle-ids enable-capabilities \
-  --bundle-id-resource-id YOUR_BUNDLE_ID_RESOURCE_ID \
-  PUSH_NOTIFICATIONS \
-  SIGN_IN_WITH_APPLE
+  YOUR_BUNDLE_ID_RESOURCE_ID \
+  --capability "Push Notifications" "Sign In with Apple"
 ```
 
 Full usage reference: https://github.com/codemagic-ci-cd/cli-tools/blob/master/docs/app-store-connect/bundle-ids/enable-capabilities.md#usage
