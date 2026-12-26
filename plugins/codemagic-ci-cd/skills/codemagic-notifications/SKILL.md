@@ -202,18 +202,23 @@ publishing:
 
 ### C.4 — Conditional success/failure notifications
 
-There is no native `notify.success` / `notify.failure` toggle — use shell logic:
+There is no native `notify.success` / `notify.failure` toggle in `codemagic.yaml` — create a sentinel file at the end of `scripts:` and check for it in `publishing.scripts`:
 
 ```yaml
+scripts:
+  # ... your build steps ...
+  - name: Mark build successful
+    script: touch ~/SUCCESS
+
 publishing:
   scripts:
     - name: Send Teams notification
       script: |
-        if [ "$CM_BUILD_STEP_STATUS" = "failed" ]; then
-          MESSAGE="Build failed on branch $CM_BRANCH"
-        else
+        if [ -f ~/SUCCESS ]; then
           ARTIFACT_LINK=$(echo $CM_ARTIFACT_LINKS | jq -r '.[] | select(.name | endswith(".ipa")) | .url')
           MESSAGE="Build succeeded. <a href='$ARTIFACT_LINK'>Download artifact</a>"
+        else
+          MESSAGE="Build failed on branch $CM_BRANCH"
         fi
         curl -H "Content-Type: application/json" \
           -d "{\"text\": \"$MESSAGE\"}" \

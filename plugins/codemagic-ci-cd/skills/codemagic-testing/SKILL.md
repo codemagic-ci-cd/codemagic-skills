@@ -209,12 +209,14 @@ artifacts:
 - Ensure the emulator is fully booted before running tests — add a wait step
 
 ### Tests timing out
-- UI/integration tests can be slow — increase the step timeout:
+- UI/integration tests can be slow — increase the workflow's `max_build_duration` (in minutes, min 1, max 120):
   ```yaml
-  scripts:
-    - name: Run integration tests
-      script: flutter test integration_test/
-      timeout: 30  # minutes
+  workflows:
+    my-workflow:
+      max_build_duration: 60  # minutes
+      scripts:
+        - name: Run integration tests
+          script: flutter test integration_test/
   ```
 
 ### "No tests were found"
@@ -242,7 +244,7 @@ artifacts:
 3. Are test result artifact paths correct?
 4. Do the tool versions match what the tests expect?
 5. Are required environment variables available in the test step?
-6. Is the test step timeout long enough for UI/integration tests?
+6. Is `max_build_duration` long enough for UI/integration tests?
 
 ---
 
