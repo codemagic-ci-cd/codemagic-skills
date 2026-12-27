@@ -63,10 +63,12 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true              # distribute to TestFlight
-        expire_build_submitted_for_review: true # auto-expire previous builds
-        beta_groups:                            # TestFlight tester groups — remove if not needed
-          - internal_testers
+        # The upload alone makes the build available to internal TestFlight testers.
+        # The next three are for external testers only — remove if not needed
+        submit_to_testflight: true              # submit to Apple's beta review
+        expire_build_submitted_for_review: true # expire a previous build still in beta review
+        beta_groups:                            # external tester groups
+          - external_testers
         submit_to_app_store: false             # set true to submit for App Store review
         cancel_previous_submissions: true      # cancel any pending App Store submissions
         release_type: AFTER_APPROVAL           # AFTER_APPROVAL | MANUAL | SCHEDULED
@@ -78,7 +80,7 @@ workflows:
 
 | Goal | Configuration |
 |---|---|
-| TestFlight — internal testers only | `submit_to_testflight: true`, `submit_to_app_store: false` |
+| TestFlight — internal testers only | `auth: integration` only; leave out `submit_to_testflight`, which submits the build to Apple's beta review |
 | TestFlight — external tester groups | `submit_to_testflight: true` + `beta_groups` list |
 | App Store — release after review | `submit_to_app_store: true`, `release_type: AFTER_APPROVAL` |
 | App Store — manual release | `submit_to_app_store: true`, `release_type: MANUAL` |
@@ -108,7 +110,7 @@ publishing:
 
 - Build completes with `status == "finished"`
 - App appears in App Store Connect under the correct bundle ID
-- TestFlight build visible to testers (if `submit_to_testflight: true`)
+- TestFlight build visible to internal testers once Apple has processed it; to external testers after beta review (if `submit_to_testflight: true`)
 - App Store submission visible in App Store Connect → App → App Store tab (if `submit_to_app_store: true`)
 
 ---
@@ -119,7 +121,7 @@ publishing:
 
 | Input | Description |
 |---|---|
-| `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` | JSON key for Google Play service account |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` | JSON key for Google Play service account |
 | `PACKAGE_NAME` | App package name (e.g. `com.example.app`) |
 | `TRACK` | Target track: `internal`, `alpha`, `beta`, or `production` |
 | `ROLLOUT_FRACTION` | Rollout percentage for production (0.0–1.0); omit for full rollout |
@@ -135,7 +137,7 @@ publishing:
 ### B.3 — Upload credentials to Codemagic
 
 **Option 1 — Codemagic UI (recommended):**
-- App-level: App settings → Environment variables → add `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` as secure, assign to group `google_play_credentials`
+- App-level: App settings → Environment variables → add `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` as secure, assign to group `google_play_credentials`
 - Team-level (shared across apps): Team settings → Global environment variables → same steps
 
 **Option 2 — API:**
@@ -144,7 +146,7 @@ curl -X POST https://api.codemagic.io/teams/<TEAM_ID>/variables \
   -H "x-auth-token: <CM_API_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
-    "key": "GCLOUD_SERVICE_ACCOUNT_CREDENTIALS",
+    "key": "GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS",
     "value": "<JSON_KEY_CONTENTS>",
     "group": "google_play_credentials",
     "secure": true
@@ -160,7 +162,7 @@ environment:
 
 publishing:
   google_play:
-    credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
     track: internal                     # internal | alpha | beta | production
     submit_as_draft: false
     rollout_fraction: 0.1               # remove for full rollout; only for production track
@@ -308,7 +310,7 @@ publishing:
 | `The provided entity includes an attribute with a value that has already been used` | Duplicate build number — already uploaded to App Store Connect | Increment build number (`CFBundleVersion`) before triggering next build |
 | `IPA not found / no artifacts` | `CODE_SIGNING_ALLOWED=NO` set in Xcode build settings, or `artifacts` section missing in `codemagic.yaml` | Check Xcode build settings; add IPA path to `artifacts` in `codemagic.yaml` |
 | Build succeeds but nothing published | `artifacts` section missing or wrong path — IPA not captured | Add correct IPA glob to `artifacts` (e.g. `build/ios/ipa/*.ipa`) |
-| Confusion between upload, submit, and release | `submit_to_testflight` uploads to TestFlight; `submit_to_app_store` submits for review; release is separate manual step in App Store Connect | Set flags explicitly per goal — see A.5 table |
+| Confusion between upload, submit, and release | Publishing always uploads the build to App Store Connect; `submit_to_testflight` submits it to beta review for external testers; `submit_to_app_store` submits it for App Store review; release is separate manual step in App Store Connect | Set flags explicitly per goal — see A.5 table |
 | `Google Play: 403 forbidden` | Service account lacks Release Manager permission in Google Play Console | Re-grant permission: Google Play Console → Users and permissions → invite service account email with Release Manager role |
 | `apkUploadFailed: Package not found` | App not yet created in Google Play Console, or package name mismatch | Create app manually in Google Play Console first; verify package name matches exactly |
 | `Invalid track` | Track name not valid | Use exactly: `internal`, `alpha`, `beta`, or `production` |
