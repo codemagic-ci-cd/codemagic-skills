@@ -6,7 +6,7 @@ Agent skills for Codemagic tasks, packaged as a plugin marketplace for Claude Co
 
 | Plugin | Skills | For |
 | --- | --- | --- |
-| [`codemagic-ci-cd`](plugins/codemagic-ci-cd/) | 13, from [`codemagic-ci-cd-onboarding`](plugins/codemagic-ci-cd/skills/codemagic-ci-cd-onboarding/SKILL.md) to [`codemagic-publishing-agent`](plugins/codemagic-ci-cd/skills/codemagic-publishing-agent/SKILL.md) | Codemagic CI/CD for mobile apps: first build, `codemagic.yaml`, code signing, triggers, caching, testing, notifications, publishing and Shorebird |
+| [`codemagic-ci-cd`](plugins/codemagic-ci-cd/) | 14, from [`codemagic-ci-cd-onboarding`](plugins/codemagic-ci-cd/skills/codemagic-ci-cd-onboarding/SKILL.md) to [`codemagic-publishing-agent`](plugins/codemagic-ci-cd/skills/codemagic-publishing-agent/SKILL.md) | Codemagic CI/CD for mobile apps: first build, `codemagic.yaml`, code signing, triggers, caching, testing, notifications, publishing and Shorebird |
 | [`codemagic-codepush`](plugins/codemagic-codepush/) | [`codemagic-codepush`](plugins/codemagic-codepush/skills/codemagic-codepush/SKILL.md) | OTA updates for React Native apps with Codemagic-hosted CodePush (`codepush.pro`) |
 | [`codemagic-patch`](plugins/codemagic-patch/) | [`patch-react-native-setup`](plugins/codemagic-patch/skills/patch-react-native-setup/SKILL.md), [`patch-capacitor-setup`](plugins/codemagic-patch/skills/patch-capacitor-setup/SKILL.md), [`patch-init-team`](plugins/codemagic-patch/skills/patch-init-team/SKILL.md) | Self-hosted OTA updates with [Codemagic Patch](https://patch.codemagic.io/docs/) for React Native, Expo, Capacitor and Ionic apps |
 
@@ -40,7 +40,7 @@ In **Customize**, add a marketplace **From GitHub Repository** with `codemagic-c
 npx skills add codemagic-ci-cd/codemagic-skills --skill <name>
 ```
 
-For example, `--skill patch-react-native-setup` or `--skill codemagic-codepush`. Always name the skill. Without `--skill`, the [`skills` CLI](https://github.com/vercel-labs/skills) asks which of the 17 skills to install, and with `-y` it installs all of them.
+For example, `--skill patch-react-native-setup` or `--skill codemagic-codepush`. Always name the skill. Without `--skill`, the [`skills` CLI](https://github.com/vercel-labs/skills) asks which of the 18 skills to install, and with `-y` it installs all of them.
 
 ### By hand
 
