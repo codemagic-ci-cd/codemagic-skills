@@ -5,6 +5,7 @@ Agent skills for [Codemagic CI/CD](https://docs.codemagic.io/): getting a Flutte
 | Skill | For |
 | --- | --- |
 | [`codemagic-ci-cd-onboarding`](skills/codemagic-ci-cd-onboarding/SKILL.md) | The first successful mobile build (APK/IPA) for Flutter or React Native |
+| [`codemagic-mcp-build-loop`](skills/codemagic-mcp-build-loop/SKILL.md) | Setting up, building and fixing failed builds with the Codemagic MCP server |
 | [`codemagic-yaml-quickstart`](skills/codemagic-yaml-quickstart/SKILL.md) | A starter `codemagic.yaml` for any framework and platform |
 | [`codemagic-ios-signing-agent`](skills/codemagic-ios-signing-agent/SKILL.md) | Setting up iOS code signing |
 | [`ios-code-signing`](skills/ios-code-signing/SKILL.md) | Deep-dive reference for iOS code signing errors |
