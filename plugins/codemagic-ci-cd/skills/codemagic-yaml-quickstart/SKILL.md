@@ -11,6 +11,12 @@ Produce a complete, ready-to-commit `codemagic.yaml` for a new Codemagic user ba
 
 ---
 
+## With the Codemagic MCP server
+
+If the `get_yaml_template` tool is available, start from its template instead of the blocks below: it returns a complete `codemagic.yaml` for the framework, the placeholders to replace, and what the repository and the user need to set up. Check the result with `validate_codemagic_yaml`. Use the rest of this skill for what the template doesn't cover, such as Firebase App Distribution.
+
+---
+
 ## Preconditions
 
 Before generating the YAML, assert all of the following are known:
@@ -57,7 +63,7 @@ The `distribution_type` under `ios_signing` must match the intended distribution
 
 | Distribution | Required group | Required variable |
 |---|---|---|
-| Google Play | `google_play_credentials` | `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` |
+| Google Play | `google_play_credentials` | `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` |
 | Firebase (iOS or Android) | `firebase_credentials` | `FIREBASE_SERVICE_ACCOUNT` |
 | App Store / TestFlight | App Store Connect API key (via Integrations, not env group) | Set up in Team Settings → Integrations → Developer Portal |
 | Build only | None | None |
@@ -237,9 +243,8 @@ publishing:
 ```yaml
 publishing:
   app_store_connect:
-    auth: integration
-    submit_to_testflight: true
-    submit_to_app_store: false
+    auth: integration  # uploads the build; internal testers can get it without review
+    # submit_to_testflight: true  # only for external testers: submits to Apple's beta review
   email:
     recipients:
       - your@email.com
@@ -287,7 +292,7 @@ publishing:
 ```yaml
 publishing:
   google_play:
-    credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
     track: internal  # internal | alpha | beta | production
   email:
     recipients:
@@ -386,9 +391,7 @@ workflows:
       - build/ios/ipa/*.ipa
     publishing:
       app_store_connect:
-        auth: integration
-        submit_to_testflight: true
-        submit_to_app_store: false
+        auth: integration  # internal testers get the build; external ones need submit_to_testflight: true
       email:
         recipients:
           - your@email.com
@@ -414,7 +417,7 @@ workflows:
       - build/**/outputs/**/*.aab
     publishing:
       google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
       email:
         recipients:
@@ -481,7 +484,7 @@ Always include these next steps:
 3. **Set up credentials** before the first build:
    - iOS: App Store Connect API key in Team Settings → Integrations → Developer Portal
    - Android keystore: Teams → Code Signing Identities → Android keystores
-   - Google Play: `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` in environment variables group `google_play_credentials`
+   - Google Play: `GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS` in environment variables group `google_play_credentials`
    - Firebase: `FIREBASE_SERVICE_ACCOUNT` in environment variables group `firebase_credentials`
 4. **Commit and push** — the build will appear in the Codemagic dashboard
 

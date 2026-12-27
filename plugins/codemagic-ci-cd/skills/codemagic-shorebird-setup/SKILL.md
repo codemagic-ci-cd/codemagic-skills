@@ -125,7 +125,7 @@ Shorebird requires a signed release build. The Android keystore must be uploaded
 ```groovy
 signingConfigs {
   release {
-    if (System.getenv()['CI']) { // CI=true is exported by Codemagic automatically
+    if (System.getenv()['CM_KEYSTORE_PATH']) { // set by Codemagic when the workflow has android_signing
       storeFile file(System.getenv()['CM_KEYSTORE_PATH'])
       storePassword System.getenv()['CM_KEYSTORE_PASSWORD']
       keyAlias System.getenv()['CM_KEY_ALIAS']
@@ -171,7 +171,7 @@ definitions:
       flutter: 3.41.6          # pin to the Flutter version used for the release
       groups:
         - shorebird            # exports $SHOREBIRD_TOKEN
-        - play_store           # exports $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (Android)
+        - play_store           # exports $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS (Android)
         # - app_store          # uncomment for iOS: exports KEY_ID, ISSUER_ID, etc.
       vars:
         FLUTTER_VERSION: 3.41.6
@@ -225,7 +225,7 @@ workflows:
       - build/**/outputs/**/mapping.txt
     publishing:
       google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        credentials: $GOOGLE_PLAY_SERVICE_ACCOUNT_CREDENTIALS
         track: internal
 ```
 

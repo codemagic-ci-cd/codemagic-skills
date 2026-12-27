@@ -63,14 +63,14 @@ Once referenced in `android_signing`, these variables are automatically availabl
 
 ### Gradle signing config
 
-Use these env vars in your Gradle signing config. The `CI` check prevents the config from breaking local builds where the variables aren't set.
+Use these env vars in your Gradle signing config. The `CM_KEYSTORE_PATH` check keeps local builds working, and Codemagic workflows without a keystore, such as debug builds. Don't check `CI` instead: it is set in every Codemagic build, so those workflows would fail.
 
 **build.gradle (Groovy):**
 ```groovy
 android {
     signingConfigs {
         release {
-            if (System.getenv()["CI"]) {
+            if (System.getenv()["CM_KEYSTORE_PATH"]) {
                 storeFile file(System.getenv()["CM_KEYSTORE_PATH"])
                 storePassword System.getenv()["CM_KEYSTORE_PASSWORD"]
                 keyAlias System.getenv()["CM_KEY_ALIAS"]
@@ -91,7 +91,7 @@ android {
 android {
     signingConfigs {
         create("release") {
-            if (System.getenv("CI") == "true") {
+            if (System.getenv("CM_KEYSTORE_PATH") != null) {
                 storeFile = file(System.getenv("CM_KEYSTORE_PATH"))
                 storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("CM_KEY_ALIAS")
@@ -260,7 +260,7 @@ If the `android_signing` block is missing from `codemagic.yaml`, or the keystore
 1. **What is the exact error?** — Gradle error, Xcode-style message, or upload rejection from Google Play?
 2. **Which signing method?** — Code Signing Identities or manual base64?
 3. **Is `signingConfig` set on `release` build type?** — Not just defined in `signingConfigs`, but also assigned under `buildTypes`
-4. **Is the `CI` guard present in Gradle?** — Without it, local builds may fail and the CI variable check may behave unexpectedly
+4. **Is the `CM_KEYSTORE_PATH` guard present in Gradle?** — Without it, or with a `CI` guard, builds without a keystore fail
 5. **Is the keystore valid?** — Run `keytool -list -keystore your.keystore` locally to confirm
 6. **Artifacts path** — Does it match the actual output location for APK/AAB?
 7. **Multiple keystores** — Are all referenced by the correct names in `android_signing`?

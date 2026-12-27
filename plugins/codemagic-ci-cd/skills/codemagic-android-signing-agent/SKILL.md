@@ -62,7 +62,7 @@ Inspect `android/app/build.gradle` and `android/app/build.gradle.kts`:
 
 ### Step 2 — Patch Gradle signing config
 
-Inject the signing config into the detected Gradle file. Use the `CI` guard so local builds are not broken.
+Inject the signing config into the detected Gradle file. Guard it with `CM_KEYSTORE_PATH`, so local builds and Codemagic workflows without a keystore are not broken. `CI` is set in every Codemagic build, so it is not a safe guard.
 
 #### Groovy (`build.gradle`)
 
@@ -70,7 +70,7 @@ Inject the signing config into the detected Gradle file. Use the `CI` guard so l
 android {
     signingConfigs {
         release {
-            if (System.getenv()["CI"]) {
+            if (System.getenv()["CM_KEYSTORE_PATH"]) {
                 storeFile file(System.getenv()["CM_KEYSTORE_PATH"])
                 storePassword System.getenv()["CM_KEYSTORE_PASSWORD"]
                 keyAlias System.getenv()["CM_KEY_ALIAS"]
@@ -105,13 +105,13 @@ val keystoreProperties = Properties().apply {
 android {
     signingConfigs {
         create("release") {
-            if (System.getenv()["CI"].toBoolean()) {
+            if (System.getenv()["CM_KEYSTORE_PATH"] != null) {
                 storeFile = file(System.getenv()["CM_KEYSTORE_PATH"])
                 storePassword = System.getenv()["CM_KEYSTORE_PASSWORD"]
                 keyAlias = System.getenv()["CM_KEY_ALIAS"]
                 keyPassword = System.getenv()["CM_KEY_PASSWORD"]
             } else {
-                storeFile = file(keystoreProperties.getProperty("storeFile") ?: "")
+                storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
@@ -301,8 +301,8 @@ If unsigned → signing config not applied. Check Gradle `buildTypes.release.sig
 | `Keystore was tampered with` | `CM_KEYSTORE_PASSWORD` incorrect | Verify keystore password |
 | `No value for storeFile` | `key.properties` not generated | Add key.properties script before build step |
 | `signingConfig is null` | `buildTypes.release` missing `signingConfig` line | Inject `signingConfig signingConfigs.release` into release buildType |
-| `Build type release not signed` | Gradle config present but `CI` guard not triggered | Confirm `CI=true` is set — it is always set by Codemagic; check guard syntax |
-| `NullPointerException` on `.toBoolean()` | Kotlin DSL: `System.getenv()["CI"]` is null locally | Safe: `System.getenv()["CI"].toBoolean()` handles null in Kotlin — no fix needed for Codemagic builds |
+| `Build type release not signed` | Gradle config present but `CM_KEYSTORE_PATH` guard not triggered | Confirm the workflow has `android_signing` (Method A) or sets `CM_KEYSTORE_PATH` (Method B); check guard syntax |
+| `path may not be null or empty string` | The guard checks `CI`, and the workflow has no keystore | Check `CM_KEYSTORE_PATH` instead, as in Step 2 |
 | API 401 on keystore upload | Invalid `CM_API_TOKEN` | Regenerate token from Codemagic → Integrations → API |
 | API 403 on keystore upload | Not team admin | Use team admin token or grant admin access |
 
@@ -314,7 +314,7 @@ These must always hold. Assert before marking skill complete:
 
 1. Keystore is stored outside the repository (never committed)
 2. `signingConfig signingConfigs.release` is present in `buildTypes.release`
-3. The `CI` guard is present in Gradle so local builds are not broken
+3. The `CM_KEYSTORE_PATH` guard is present in Gradle so builds without a keystore are not broken
 4. `codemagic.yaml` references the correct keystore reference name or env var group
 5. Build artifact is verified as signed (`apksigner verify` passes)
 6. The same keystore reference will be used for all future release builds of this app
